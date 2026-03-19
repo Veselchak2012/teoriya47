@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Python — Розгалуження</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@700;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   VARIABLES
+═══════════════════════════════════════ */
+:root {
+  --bg:     #0c0e16;
+  --surf:   #131620;
+  --surf2:  #181c2a;
+  --border: #21263a;
+  --accent: #4f8ef7;
+  --violet: #9b7ff4;
+  --green:  #2ecc8f;
+  --red:    #f16b6b;
+  --yellow: #f5c542;
+  --teal:   #22d3ee;
+  --text:   #dce4f5;
+  --muted:  #5a6380;
+  --muted2: #8a95b0;
+  --ed-bg:  #0d1017;
+  --ed-txt: #dce4f5;
+  --ed-ph:  #2a3050;
+  --hdr:    52px;
+  --tab:    48px;
+  --bar:    64px;
+}
+html.light {
+  --bg:     #f0f2f8;
+  --surf:   #ffffff;
+  --surf2:  #f0f3fa;
+  --border: #dde2f0;
+  --accent: #2563eb;
+  --violet: #7c3aed;
+  --green:  #059669;
+  --red:    #dc2626;
+  --yellow: #d97706;
+  --teal:   #0891b2;
+  --text:   #1e2340;
+  --muted:  #8892b0;
+  --muted2: #5a6480;
+  --ed-bg:  #f5f7ff;
+  --ed-txt: #1e2340;
+  --ed-ph:  #b0bbd8;
+}
+
+/* ═══════════════════════════════════════
+   BASE
+═══════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{height:100%;overflow:hidden;}
+body{
+  font-family:'Manrope',sans-serif;
+  background:var(--bg);color:var(--text);
+  height:100%;overflow:hidden;
+  transition:background .3s,color .3s;
+}
+
+/* ═══════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════ */
+.app{display:flex;flex-direction:column;height:100%;height:100dvh;}
+
+/* ── HEADER ── */
+.hdr{
+  flex-shrink:0;height:var(--hdr);
+  display:flex;align-items:center;gap:10px;padding:0 14px;
+  background:var(--surf);border-bottom:1px solid var(--border);
+  z-index:20;transition:background .3s,border-color .3s;
+}
+.logo{
+  font-family:'Unbounded',sans-serif;font-size:12px;font-weight:900;
+  background:linear-gradient(135deg,var(--accent),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  flex-shrink:0;line-height:1.3;
+}
+.hdr-sub{font-size:10px;color:var(--muted);flex:1;line-height:1.3;}
+.hdr-actions{display:flex;gap:6px;align-items:center;}
+.icon-btn{
+  width:34px;height:34px;border-radius:9px;border:1px solid var(--border);
+  background:var(--surf2);color:var(--muted2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;cursor:pointer;transition:.2s;flex-shrink:0;
+}
+.font-ctrl{display:flex;align-items:center;gap:1px;background:var(--surf2);border:1px solid var(--border);border-radius:9px;padding:2px;}
+.font-btn{
+  width:28px;height:28px;border:none;background:none;cursor:pointer;
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;
+  color:var(--muted2);border-radius:7px;transition:.15s;
+  display:flex;align-items:center;justify-content:center;
+}
+.font-btn:hover{background:rgba(79,142,247,.12);color:var(--accent);}
+.font-lbl{font-size:9px;color:var(--muted);min-width:26px;text-align:center;font-family:'JetBrains Mono',monospace;}
+
+/* ── LESSON TABS ── */
+.lesson-tabs{
+  flex-shrink:0;height:var(--tab);
+  display:flex;align-items:stretch;
+  background:var(--surf);border-bottom:1px solid var(--border);
+  overflow-x:auto;scrollbar-width:none;
+  transition:background .3s,border-color .3s;
+}
+.lesson-tabs::-webkit-scrollbar{display:none;}
+.ltab{
+  flex-shrink:0;min-width:90px;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:0 14px;cursor:pointer;
+  border-bottom:2px solid transparent;
+  font-size:11px;font-weight:600;color:var(--muted2);
+  transition:.2s;white-space:nowrap;
+}
+.ltab.active{border-bottom-color:var(--accent);color:var(--accent);}
+.ltab.done{color:var(--green);}
+.ltab.done.active{border-bottom-color:var(--green);}
+.ltab-icon{font-size:13px;}
+.ltab-check{font-size:9px;color:var(--green);}
+
+/* ── CONTENT ── */
+.content{flex:1;min-height:0;overflow:hidden;position:relative;}
+
+/* Lesson panels */
+.lesson{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  transition:opacity .25s;
+}
+.lesson.active{opacity:1;pointer-events:auto;}
+
+/* Theory panel — scrollable */
+.theory-scroll{
+  flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:16px;
+}
+
+/* ── THEORY CARDS ── */
+.card{
+  background:var(--surf);border:1px solid var(--border);
+  border-radius:14px;padding:16px;margin-bottom:12px;
+  transition:background .3s,border-color .3s;
+}
+.card-title{
+  font-size:13px;font-weight:700;margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.card-icon{font-size:16px;}
+.card p{font-size:13px;line-height:1.75;color:var(--muted2);margin-bottom:8px;}
+.card p:last-child{margin-bottom:0;}
+.card b{color:var(--text);}
+.card code{
+  font-family:'JetBrains Mono',monospace;font-size:11.5px;
+  background:rgba(79,142,247,.1);color:var(--accent);
+  border-radius:4px;padding:1px 5px;
+}
+
+/* Code block */
+.code-block{
+  background:var(--ed-bg);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;margin:8px 0;
+  transition:background .3s,border-color .3s;
+}
+.cb-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:7px 12px;border-bottom:1px solid var(--border);
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);
+  transition:border-color .3s;
+}
+.cb-lang{display:flex;align-items:center;gap:5px;}
+.cb-dot{width:6px;height:6px;border-radius:50%;background:var(--yellow);}
+.btn-copy{
+  background:none;border:none;cursor:pointer;
+  font-size:10px;color:var(--muted);padding:2px 6px;border-radius:4px;
+  transition:.2s;font-family:'Manrope',sans-serif;
+}
+.btn-copy:hover{color:var(--accent);}
+.btn-copy.copied{color:var(--green);}
+pre{
+  margin:0;padding:14px;
+  font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;
+  color:var(--ed-txt);white-space:pre;overflow-x:auto;
+  transition:color .3s;
+}
+/* Simple syntax colors in pre */
+pre .kw{color:#c792ea;font-weight:600;}
+pre .fn{color:#82aaff;}
+pre .st{color:#c3e88d;}
+pre .nm{color:#f78c6c;}
+pre .cm{color:#546e8a;font-style:italic;}
+pre .op{color:#89ddff;}
+html.light pre .kw{color:#7c3aed;}
+html.light pre .fn{color:#2563eb;}
+html.light pre .st{color:#059669;}
+html.light pre .nm{color:#d97706;}
+html.light pre .cm{color:#94a3b8;}
+html.light pre .op{color:#0891b2;}
+
+/* Info boxes */
+.info-box{
+  border-radius:10px;padding:12px 14px;margin:8px 0;
+  font-size:12.5px;line-height:1.7;
+}
+.info-box.tip   {background:rgba(79,142,247,.08);border-left:3px solid var(--accent);color:var(--muted2);}
+.info-box.warn  {background:rgba(245,197,66,.08); border-left:3px solid var(--yellow);color:var(--muted2);}
+.info-box.good  {background:rgba(46,204,143,.08); border-left:3px solid var(--green); color:var(--muted2);}
+.info-box b{color:var(--text);}
+.info-box code{font-family:'JetBrains Mono',monospace;font-size:11px;padding:1px 4px;border-radius:3px;background:rgba(255,255,255,.08);}
+
+/* Step list */
+.steps{list-style:none;display:flex;flex-direction:column;gap:8px;margin:8px 0;}
+.steps li{
+  display:flex;gap:10px;align-items:flex-start;
+  font-size:13px;line-height:1.65;color:var(--muted2);
+}
+.step-num{
+  flex-shrink:0;width:22px;height:22px;border-radius:6px;
+  background:rgba(79,142,247,.15);color:var(--accent);
+  font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+.steps b{color:var(--text);}
+
+/* Flow diagram */
+.flow{
+  background:var(--surf2);border:1px solid var(--border);
+  border-radius:10px;padding:14px;margin:8px 0;
+  font-size:12px;font-family:'JetBrains Mono',monospace;
+  color:var(--muted2);line-height:2;text-align:center;
+  transition:background .3s,border-color .3s;
+}
+.flow .yes{color:var(--green);}
+.flow .no{color:var(--red);}
+.flow .box{
+  display:inline-block;padding:3px 10px;border-radius:6px;
+  background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.2);
+  color:var(--accent);font-size:11px;
+}
+
+/* ── PRACTICE PANEL ── */
+.practice-wrap{
+  flex:1;display:flex;flex-direction:column;min-height:0;
+}
+.task-desc-bar{
+  flex-shrink:0;padding:12px 14px;
+  background:var(--surf);border-bottom:1px solid var(--border);
+  transition:background .3s,border-color .3s;
+}
+.task-label{
+  font-family:'Unbounded',sans-serif;font-size:9px;font-weight:700;
+  color:var(--accent);background:rgba(79,142,247,.1);
+  border:1px solid rgba(79,142,247,.2);border-radius:5px;
+  padding:2px 8px;letter-spacing:.7px;display:inline-block;margin-bottom:6px;
+}
+.task-text{font-size:13px;line-height:1.65;color:var(--muted2);}
+.task-text b{color:var(--text);}
+
+.editor-section{
+  flex:1;display:flex;flex-direction:column;min-height:0;
+}
+.ed-topbar{
+  flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+  padding:7px 12px;background:var(--ed-bg);border-bottom:1px solid var(--border);
+  transition:background .3s,border-color .3s;
+}
+.ed-lang{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.ed-dot{width:6px;height:6px;border-radius:50%;background:var(--yellow);}
+.ed-actions{display:flex;gap:6px;}
+.btn-sm{
+  font-size:10px;color:var(--muted);background:none;border:none;cursor:pointer;
+  padding:3px 8px;border-radius:5px;transition:.2s;font-family:'Manrope',sans-serif;font-weight:600;
+}
+.btn-sm:hover{color:var(--text);background:var(--border);}
+.btn-sm.hint-sm{color:var(--violet);}
+.btn-sm.hint-sm:hover{background:rgba(155,127,244,.12);}
+
+.ed-wrap{flex:1;display:flex;min-height:0;background:var(--ed-bg);transition:background .3s;}
+.ln-nums{
+  flex-shrink:0;width:38px;background:var(--ed-bg);border-right:1px solid var(--border);
+  padding:14px 0;overflow:hidden;font-family:'JetBrains Mono',monospace;
+  font-size:13px;line-height:1.75;color:var(--muted);text-align:right;user-select:none;
+  transition:background .3s,border-color .3s;
+}
+.ln-nums span{display:block;padding-right:7px;font-size:11px;}
+.code-ta{
+  flex:1;resize:none;outline:none;border:none;
+  background:transparent;color:var(--ed-txt);caret-color:var(--accent);
+  font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.75;
+  padding:14px 12px 14px 10px;tab-size:4;
+  overflow:auto;-webkit-overflow-scrolling:touch;transition:color .3s;
+}
+.code-ta::placeholder{color:var(--ed-ph);}
+.code-ta::selection{background:rgba(79,142,247,.28);}
+
+.run-bar{
+  flex-shrink:0;display:flex;align-items:center;gap:8px;
+  padding:10px 12px;background:var(--surf);border-top:1px solid var(--border);
+  transition:background .3s,border-color .3s;
+}
+.btn-run{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  background:linear-gradient(135deg,var(--accent),#3a78e8);
+  color:#fff;border:none;cursor:pointer;
+  font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;
+  padding:11px 20px;border-radius:11px;
+  box-shadow:0 4px 14px rgba(79,142,247,.3);transition:.2s;flex-shrink:0;
+}
+.btn-run:active{transform:scale(.97);}
+.btn-run:disabled{opacity:.5;}
+.run-out{
+  flex:1;font-size:12px;color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+  white-space:pre-wrap;word-break:break-all;
+  max-height:48px;overflow:hidden;
+  line-height:1.5;
+}
+.run-out.ok {color:var(--green);}
+.run-out.err{color:var(--red);}
+
+/* ── NEXT LESSON BUTTON ── */
+.next-bar{
+  flex-shrink:0;padding:10px 12px;
+  background:var(--surf);border-top:1px solid var(--border);
+  display:none;transition:background .3s,border-color .3s;
+}
+.next-bar.show{display:block;}
+.btn-next{
+  width:100%;padding:12px;border-radius:12px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--green),#1aad72);
+  color:#fff;font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 14px rgba(46,204,143,.3);transition:.2s;
+}
+.btn-next:active{transform:scale(.98);}
+
+/* ── LESSON NAV (bottom, mobile) ── */
+.bot-nav{
+  flex-shrink:0;height:var(--bar);
+  display:flex;align-items:stretch;
+  background:var(--surf);border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom);
+  z-index:20;transition:background .3s,border-color .3s;
+}
+.bnav{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;cursor:pointer;border:none;background:none;
+  color:var(--muted2);font-size:9.5px;font-weight:600;
+  transition:.2s;border-top:2px solid transparent;
+}
+.bnav.active{color:var(--accent);border-top-color:var(--accent);}
+.bnav-icon{font-size:19px;line-height:1;}
+
+/* ── HINT SHEET ── */
+.hint-overlay{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.65);backdrop-filter:blur(6px);
+  align-items:flex-end;justify-content:center;
+}
+.hint-overlay.show{display:flex;}
+.hint-sheet{
+  background:var(--surf);border:1px solid var(--border);
+  border-radius:22px 22px 0 0;padding:18px 20px 30px;
+  width:100%;max-width:640px;max-height:72vh;overflow-y:auto;
+  animation:slideUp .3s cubic-bezier(.34,1.2,.64,1);
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sh-handle{width:34px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px;}
+.sh-title{font-size:14px;font-weight:700;color:var(--violet);margin-bottom:10px;}
+.sh-body{font-size:13px;line-height:1.8;color:var(--muted2);}
+.sh-body code{font-family:'JetBrains Mono',monospace;font-size:11.5px;background:rgba(155,127,244,.1);color:var(--violet);border-radius:4px;padding:1px 5px;}
+.sh-close{
+  margin-top:16px;width:100%;background:rgba(155,127,244,.1);color:var(--violet);
+  border:1px solid rgba(155,127,244,.25);cursor:pointer;
+  font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;
+  padding:12px;border-radius:12px;transition:.2s;
+}
+
+/* ── FLASH ── */
+.flash{
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);
+  background:rgba(46,204,143,.15);border:1px solid rgba(46,204,143,.4);
+  color:var(--green);font-size:12px;font-weight:700;
+  padding:9px 20px;border-radius:11px;z-index:300;pointer-events:none;display:none;
+  white-space:nowrap;
+}
+
+/* ── PROGRESS ── */
+.prog-track{height:3px;background:var(--border);border-radius:2px;overflow:hidden;flex:1;max-width:80px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:2px;transition:width .5s cubic-bezier(.34,1.56,.64,1);width:0%;}
+
+/* ── SIDEBAR (≥ 768px) ── */
+@media(min-width:768px){
+  html{overflow:auto;}
+  body{overflow:auto;height:auto;}
+  .app{height:100vh;height:100dvh;flex-direction:row;flex-wrap:wrap;}
+  .hdr{width:100%;order:-1;}
+  .bot-nav{display:none;}
+  .lesson-tabs{display:none;}
+
+  .sidebar{
+    display:flex !important;flex-direction:column;
+    width:220px;flex-shrink:0;
+    background:var(--surf);border-right:1px solid var(--border);
+    height:calc(100% - var(--hdr));overflow-y:auto;
+    transition:background .3s,border-color .3s;
+  }
+  .sb-header{padding:16px 14px 12px;border-bottom:1px solid var(--border);}
+  .sb-title{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;}
+  .sb-prog{display:flex;align-items:center;gap:8px;}
+  .sb-pct{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted2);}
+  .sb-nav{padding:8px 8px;flex:1;}
+  .sb-item{
+    display:flex;align-items:center;gap:9px;
+    padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:3px;
+    border:1px solid transparent;font-size:12px;font-weight:500;color:var(--muted2);
+    transition:.15s;
+  }
+  .sb-item:hover{background:var(--surf2);color:var(--text);}
+  .sb-item.active{background:rgba(79,142,247,.1);border-color:rgba(79,142,247,.22);color:var(--accent);}
+  .sb-item.done{color:var(--green);}
+  .sb-item.done.active{background:rgba(46,204,143,.08);border-color:rgba(46,204,143,.2);}
+  .sb-num{
+    font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;
+    width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+    background:var(--border);flex-shrink:0;transition:.15s;
+  }
+  .sb-item.active .sb-num{background:rgba(79,142,247,.2);color:var(--accent);}
+  .sb-item.done .sb-num{background:rgba(46,204,143,.15);color:var(--green);}
+  .sb-label{flex:1;line-height:1.3;}
+  .sb-status{font-size:11px;}
+
+  .content{flex:1;min-width:0;height:calc(100% - var(--hdr));overflow:hidden;}
+
+  /* Desktop: theory + practice side by side */
+  .lesson{flex-direction:row;height:100%;}
+  .theory-half{
+    width:420px;flex-shrink:0;
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    min-height:0;
+    overflow:hidden;
+  }
+  .theory-half .theory-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .practice-half{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;}
+  .practice-wrap{flex:1;min-height:0;display:flex;flex-direction:column;}
+  .editor-section{flex:1;min-height:0;display:flex;flex-direction:column;}
+  .ed-wrap{flex:1;min-height:0;display:flex;}
+}
+@media(min-width:1100px){
+  .sidebar{width:240px;}
+  .theory-half{width:460px;}
+  pre{font-size:13px;}
+  .code-ta{font-size:14px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── SIDEBAR (desktop) ── -->
+<aside class="sidebar" style="display:none">
+  <div class="sb-header">
+    <div class="sb-title">Уроки</div>
+    <div class="sb-prog">
+      <div class="prog-track"><div class="prog-fill" id="sbFill"></div></div>
+      <div class="sb-pct" id="sbPct">0%</div>
+    </div>
+  </div>
+  <nav class="sb-nav" id="sbNav"></nav>
+</aside>
+
+<!-- ── HEADER ── -->
+<header class="hdr">
+  <div>
+    <div class="logo">pytrain</div>
+    <div class="hdr-sub">Вкладені розгалуження</div>
+  </div>
+  <div class="prog-track" style="max-width:60px"><div class="prog-fill" id="hdrFill"></div></div>
+  <div class="hdr-actions">
+    <div class="font-ctrl">
+      <button class="font-btn" onclick="chFont(-1)">A−</button>
+      <span class="font-lbl" id="fontLbl">100%</span>
+      <button class="font-btn" onclick="chFont(1)">A+</button>
+    </div>
+    <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">☀️</button>
+  </div>
+</header>
+
+<!-- ── LESSON TABS (mobile) ── -->
+<div class="lesson-tabs" id="lessonTabs"></div>
+
+<!-- ── CONTENT ── -->
+<div class="content" id="contentArea">
+
+  <!-- ════════════════════════════════
+       УРОК 1: Вкладені розгалуження
+  ════════════════════════════════ -->
+  <div class="lesson active" id="l0">
+    <div class="theory-half">
+    <div class="theory-scroll">
+
+      <div class="card">
+        <div class="card-title"><span class="card-icon">🔀</span>Що таке вкладені розгалуження?</div>
+        <p>Іноді одного <code>if/else</code> недостатньо — потрібно перевіряти умову <b>всередині іншої умови</b>. Це і є <b>вкладені розгалуження</b>.</p>
+        <p>Уяви: спочатку перевіряємо, чи число <b>парне</b>. Якщо так — додаткова перевірка, чи <b>ділиться на 6</b>.</p>
+        <div class="flow">
+          <span class="box">n = int(input())</span><br>
+          ↓<br>
+          n % 2 == 0?<br>
+          <span class="yes">ТАК ↓</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="no">НІ →</span><br>
+          n % 6 == 0? &nbsp;&nbsp;&nbsp;&nbsp; <span class="no">непарне</span><br>
+          <span class="yes">ТАК</span> / <span class="no">НІ</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-icon">📝</span>Синтаксис</div>
+        <p>Внутрішній <code>if</code> має <b>подвійний відступ</b> (8 пробілів або 2 × Tab):</p>
+        <div class="code-block">
+          <div class="cb-header">
+            <div class="cb-lang"><div class="cb-dot"></div>Python</div>
+            <button class="btn-copy" onclick="copyCode(this)">копіювати</button>
+          </div>
+          <pre><span class="kw">if</span> n % <span class="nm">2</span> == <span class="nm">0</span>:              <span class="cm"># зовнішній if</span>
+    <span class="kw">if</span> n % <span class="nm">6</span> == <span class="nm">0</span>:          <span class="cm"># вкладений if</span>
+        <span class="fn">print</span>(<span class="st">"Ділиться на 6"</span>)
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="st">"Не ділиться на 6"</span>)
+<span class="kw">else</span>:                       <span class="cm"># зовнішній else</span>
+    <span class="fn">print</span>(<span class="st">"Число непарне"</span>)</pre>
+        </div>
+        <div class="info-box tip">
+          <b>💡 Правило відступів:</b> кожен рівень вкладення = +4 пробіли. Python <i>обов'язково</i> вимагає однакові відступи!
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-icon">🧪</span>Повний приклад</div>
+        <p>Перевіряємо парність і ділення на 6:</p>
+        <div class="code-block">
+          <div class="cb-header">
+            <div class="cb-lang"><div class="cb-dot"></div>Python</div>
+            <button class="btn-copy" onclick="copyCode(this)">копіювати</button>
+          </div>
+          <pre>n <span class="op">=</span> <span class="fn">int</span>(<span class="fn">input</span>())
+
+<span class="kw">if</span> n % <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span>:
+    <span class="fn">print</span>(<span class="st">"Число парне"</span>)
+    <span class="kw">if</span> n % <span class="nm">6</span> <span class="op">==</span> <span class="nm">0</span>:
+        <span class="fn">print</span>(<span class="st">"І ділиться на 6!"</span>)
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="st">"Але не ділиться на 6"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Число непарне"</span>)
+    <span class="kw">if</span> n % <span class="nm">3</span> <span class="op">==</span> <span class="nm">0</span>:
+        <span class="fn">print</span>(<span class="st">"Але кратне 3!"</span>)
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="st">"І не кратне 3"</span>)</pre>
+        </div>
+        <div class="info-box good">
+          <b>Спробуй:</b> введи <code>12</code> → отримаєш обидва повідомлення про парне і ділення на 6.<br>
+          Введи <code>9</code> → непарне, але кратне 3.
+        </div>
+      </div>
+
+    </div><!-- /theory-scroll -->
+    </div><!-- /theory-half -->
+
+    <div class="practice-half">
+    <div class="practice-wrap">
+      <div class="task-desc-bar">
+        <div class="task-label">ПРАКТИКА</div>
+        <div class="task-text">
+          Введи ціле число. Якщо воно <b>парне</b> — виведи <code>"Парне"</code>, і перевір чи <b>ділиться на 4</b>: якщо так — <code>"Ділиться на 4"</code>, інакше — <code>"Не ділиться на 4"</code>.<br>
+          Якщо число <b>непарне</b> — виведи <code>"Непарне"</code>.
+        </div>
+      </div>
+      <div class="editor-section">
+        <div class="ed-topbar">
+          <div class="ed-lang"><div class="ed-dot"></div>Python 3</div>
+          <div class="ed-actions">
+            <button class="btn-sm hint-sm" onclick="showHint(0)">💡 підказка</button>
+            <button class="btn-sm" onclick="clearEd()">✕ очистити</button>
+          </div>
+        </div>
+        <div class="ed-wrap">
+          <div id="ln0" class="ln-nums"><span>1</span></div>
+          <textarea id="code0" class="code-ta" placeholder="# Пишіть код тут..."
+            spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" data-gramm="false"
+            onkeydown="handleKey(event)" oninput="updLn()" onscroll="syncLn()"></textarea>
+        </div>
+        <div class="run-bar">
+          <button class="btn-run" id="btnRun0" onclick="runLesson(0)">▶ Запустити</button>
+          <div class="run-out" id="out0"></div>
+        </div>
+        <div class="next-bar" id="next0">
+          <button class="btn-next" onclick="goLesson(1)">Наступний урок →</button>
+        </div>
+      </div>
+    </div>
+    </div><!-- /practice-half -->
+  </div><!-- /lesson 0 -->
+
+  <!-- ════════════════════════════════
+       УРОК 2: Множинні розгалуження (elif) та or/and
+  ════════════════════════════════ -->
+  <div class="lesson" id="l1">
+    <div class="theory-half">
+    <div class="theory-scroll">
+
+      <div class="card">
+        <div class="card-title"><span class="card-icon">🎓</span>Шкільна система оцінювання</div>
+        <p>У школі є <b>12-бальна система</b>. Бали розподілені по рівнях:</p>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;margin:10px 0;font-size:13px;">
+          <li style="display:flex;gap:8px;align-items:center;"><span style="background:rgba(46,204,143,.15);color:var(--green);border-radius:6px;padding:2px 8px;font-family:monospace;font-size:11px;font-weight:700;">10–12</span> <span style="color:var(--muted2)">Високий рівень ⭐</span></li>
+          <li style="display:flex;gap:8px;align-items:center;"><span style="background:rgba(79,142,247,.15);color:var(--accent);border-radius:6px;padding:2px 8px;font-family:monospace;font-size:11px;font-weight:700;">7–9</span> <span style="color:var(--muted2)">Достатній рівень</span></li>
+          <li style="display:flex;gap:8px;align-items:center;"><span style="background:rgba(245,197,66,.15);color:var(--yellow);border-radius:6px;padding:2px 8px;font-family:monospace;font-size:11px;font-weight:700;">4–6</span> <span style="color:var(--muted2)">Середній рівень</span></li>
+          <li style="display:flex;gap:8px;align-items:center;"><span style="background:rgba(241,107,107,.15);color:var(--red);border-radius:6px;padding:2px 8px;font-family:monospace;font-size:11px;font-weight:700;">1–3</span> <span style="color:var(--muted2)">Початковий рівень</span></li>
+        </ul>
+        <p>Щоб перевірити, що оцінка входить у певний рівень, нам потрібно перевірити <b>дві умови одночасно</b>. Для цього є оператори <code>and</code> та <code>or</code>.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-icon">🔵</span>Оператор <code>and</code> — «І»</div>
+        <p><code>and</code> означає «І те, І інше». Умова істинна лише коли <b>обидві</b> частини істинні одночасно.</p>
+        <p>Щоб перевірити що оцінка належить до діапазону 10–12, пишемо:</p>
+        <div class="code-block">
+          <div class="cb-header">
+            <div class="cb-lang"><div class="cb-dot"></div>Python</div>
+            <button class="btn-copy" onclick="copyCode(this)">копіювати</button>
+          </div>
+          <pre>grade <span class="op">=</span> <span class="fn">int</span>(<span class="fn">input</span>())
+
+<span class="kw">if</span> grade <span class="op"><=</span> <span class="nm">12</span> <span class="kw">and</span> grade <span class="op">>=</span> <span class="nm">10</span>:
+    <span class="fn">print</span>(<span class="st">"Високий рівень"</span>)
+<span class="kw">elif</span> grade <span class="op"><=</span> <span class="nm">9</span> <span class="kw">and</span> grade <span class="op">>=</span> <span class="nm">7</span>:
+    <span class="fn">print</span>(<span class="st">"Достатній рівень"</span>)
+<span class="kw">elif</span> grade <span class="op"><=</span> <span class="nm">6</span> <span class="kw">and</span> grade <span class="op">>=</span> <span class="nm">4</span>:
+    <span class="fn">print</span>(<span class="st">"Середній рівень"</span>)
+<span class="kw">elif</span> grade <span class="op"><=</span> <span class="nm">3</span> <span class="kw">and</span> grade <span class="op">>=</span> <span class="nm">1</span>:
+    <span class="fn">print</span>(<span class="st">"Початковий рівень"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Некоректна оцінка"</span>)</pre>
+        </div>
+        <div class="info-box tip">
+          <b>💡 Чому and тут ідеальний:</b> умова <code>grade &lt;= 12 and grade &gt;= 10</code> — це перевірка <i>діапазону</i>. Обидві межі мають виконуватись <b>одночасно</b>. Якщо ввести <code>25</code> — перша умова <code>25 &lt;= 12</code> хибна, тому <code>and</code> одразу дає False і йде далі.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-icon">🟠</span>Оператор <code>or</code> — «АБО»</div>
+        <p><code>or</code> означає «або те, або інше». Умова істинна коли <b>хоча б одна</b> частина істинна.</p>
+        <p>Ту саму задачу можна вирішити перелічуючи кожен бал окремо:</p>
+        <div class="code-block">
+          <div class="cb-header">
+            <div class="cb-lang"><div class="cb-dot"></div>Python</div>
+            <button class="btn-copy" onclick="copyCode(this)">копіювати</button>
+          </div>
+          <pre>grade <span class="op">=</span> <span class="fn">int</span>(<span class="fn">input</span>())
+
+<span class="kw">if</span> grade <span class="op">==</span> <span class="nm">12</span> <span class="kw">or</span> grade <span class="op">==</span> <span class="nm">11</span> <span class="kw">or</span> grade <span class="op">==</span> <span class="nm">10</span>:
+    <span class="fn">print</span>(<span class="st">"Високий рівень"</span>)
+<span class="kw">elif</span> grade <span class="op">==</span> <span class="nm">9</span> <span class="kw">or</span> grade <span class="op">==</span> <span class="nm">8</span> <span class="kw">or</span> grade <span class="op">==</span> <span class="nm">7</span>:
+    <span class="fn">print</span>(<span class="st">"Достатній рівень"</span>)
+<span class="kw">elif</span> grade <span class="op">==</span> <span class="nm">6</span> <span class="kw">or</span> grade <span class="op">==</span> <span class="nm">5</span> <span class="kw">or</span> grade <span class="op">==</span> <span class="nm">4</span>:
+    <span class="fn">print</span>(<span class="st">"Середній рівень"</span>)
+<span class="kw">elif</span> grade <span class="op">==</span> <span class="nm">3</span> <span class="kw">or</span> grade <span class="op">==</span> <span class="nm">2</span> <span class="kw">or</span> grade <span class="op">==</span> <span class="nm">1</span>:
+    <span class="fn">print</span>(<span class="st">"Початковий рівень"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Некоректна оцінка"</span>)</pre>
+        </div>
+        <div class="info-box tip">
+          <b>💡 Чому or тут підходить:</b> ми перевіряємо «чи оцінка <i>дорівнює</i> 12, <i>або</i> 11, <i>або</i> 10». Достатньо збігу хоча б з одним. Якщо ввести <code>25</code> — жодна з умов <code>== 12</code>, <code>== 11</code>, <code>== 10</code> не виконається, і програма дійде до <code>else</code>.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-icon">⚖️</span>Порівняння: and vs or</div>
+        <p>Обидва приклади вище вирішують <b>одне і те саме завдання</b>, але по-різному:</p>
+        <div style="display:flex;flex-direction:column;gap:8px;margin:10px 0;">
+          <div style="background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.2);border-radius:10px;padding:10px 14px;">
+            <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:5px;">AND — перевіряє діапазон</div>
+            <code style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ed-txt);">grade &lt;= 12 <b>and</b> grade &gt;= 10</code>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">«оцінка не більше 12 І не менше 10»</div>
+          </div>
+          <div style="background:rgba(245,197,66,.08);border:1px solid rgba(245,197,66,.2);border-radius:10px;padding:10px 14px;">
+            <div style="font-size:11px;font-weight:700;color:var(--yellow);margin-bottom:5px;">OR — перелічує значення</div>
+            <code style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ed-txt);">grade == 12 <b>or</b> grade == 11 <b>or</b> grade == 10</code>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">«оцінка дорівнює 12, або 11, або 10»</div>
+          </div>
+        </div>
+        <div class="info-box good">
+          <b>Результат однаковий</b> для обох! Але <code>and</code> коротший коли є чіткий діапазон. <code>or</code> зручніший коли значень мало або вони не утворюють діапазон (наприклад: <code>grade == 1 or grade == 5 or grade == 12</code>).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-icon">📊</span>Таблиця істинності</div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:'JetBrains Mono',monospace;margin-top:4px;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border);">
+                <th style="padding:6px 10px;text-align:left;color:var(--muted);font-weight:600;">A</th>
+                <th style="padding:6px 10px;text-align:left;color:var(--muted);">B</th>
+                <th style="padding:6px 10px;text-align:left;color:var(--accent);">A and B</th>
+                <th style="padding:6px 10px;text-align:left;color:var(--yellow);">A or B</th>
+              </tr>
+            </thead>
+            <tbody style="color:var(--muted2);">
+              <tr><td style="padding:5px 10px;">True</td><td style="padding:5px 10px;">True</td><td style="padding:5px 10px;color:var(--green);">True</td><td style="padding:5px 10px;color:var(--green);">True</td></tr>
+              <tr><td style="padding:5px 10px;">True</td><td style="padding:5px 10px;">False</td><td style="padding:5px 10px;color:var(--red);">False</td><td style="padding:5px 10px;color:var(--green);">True</td></tr>
+              <tr><td style="padding:5px 10px;">False</td><td style="padding:5px 10px;">True</td><td style="padding:5px 10px;color:var(--red);">False</td><td style="padding:5px 10px;color:var(--green);">True</td></tr>
+              <tr><td style="padding:5px 10px;">False</td><td style="padding:5px 10px;">False</td><td style="padding:5px 10px;color:var(--red);">False</td><td style="padding:5px 10px;color:var(--red);">False</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /theory-scroll -->
+    </div><!-- /theory-half -->
+
+    <div class="practice-half">
+    <div class="practice-wrap">
+      <div class="task-desc-bar">
+        <div class="task-label">ПРАКТИКА</div>
+        <div class="task-text">
+          Ввести бал від 1 до 12. Визначити рівень:<br>
+          <b>10–12</b> → <code>"Високий рівень"</code>, <b>7–9</b> → <code>"Достатній рівень"</code>,<br>
+          <b>4–6</b> → <code>"Середній рівень"</code>, <b>1–3</b> → <code>"Початковий рівень"</code>.<br>
+          Якщо бал поза межами 1–12 → <code>"Некоректна оцінка"</code>.<br>
+          <b>Використай</b> <code>and</code> або <code>or</code> у хоча б одній умові!
+        </div>
+      </div>
+      <div class="editor-section">
+        <div class="ed-topbar">
+          <div class="ed-lang"><div class="ed-dot"></div>Python 3</div>
+          <div class="ed-actions">
+            <button class="btn-sm hint-sm" onclick="showHint(1)">💡 підказка</button>
+            <button class="btn-sm" onclick="clearEd()">✕ очистити</button>
+          </div>
+        </div>
+        <div class="ed-wrap">
+          <div id="ln1" class="ln-nums"><span>1</span></div>
+          <textarea id="code1" class="code-ta" placeholder="# Пишіть код тут..."
+            spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" data-gramm="false"
+            onkeydown="handleKey(event)" oninput="updLn()" onscroll="syncLn()"></textarea>
+        </div>
+        <div class="run-bar">
+          <button class="btn-run" id="btnRun1" onclick="runLesson(1)">▶ Запустити</button>
+          <div class="run-out" id="out1"></div>
+        </div>
+        <div class="next-bar" id="next1">
+          <button class="btn-next" onclick="goLesson(2)">Наступний урок →</button>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div><!-- /lesson 1 -->
+
+  <!-- ════════════════════════════════
+       УРОК 3: Комбінований — парне + рівень
+  ════════════════════════════════ -->
+  <div class="lesson" id="l2">
+    <div class="theory-half">
+    <div class="theory-scroll">
+
+      <div class="card">
+        <div class="card-title"><span class="card-icon">🧩</span>Комбінуємо все разом</div>
+        <p>Тепер об'єднаємо вкладені розгалуження <b>і</b> множинні умови в одній програмі.</p>
+        <p>Задача: ввести оцінку. Спочатку перевірити діапазон (1–12), а потім всередині — визначити рівень <b>і</b> чи є оцінка парним числом.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-icon">🏗️</span>Структура програми</div>
+        <ol class="steps">
+          <li><div class="step-num">1</div><div>Зчитати <b>оцінку</b> через <code>int(input())</code></div></li>
+          <li><div class="step-num">2</div><div><b>Зовнішній if</b>: перевірити чи оцінка в межах 1–12 (<code>and</code>)</div></li>
+          <li><div class="step-num">3</div><div><b>Вкладений elif</b>: визначити рівень (10–12, 7–9, 4–6, 1–3)</div></li>
+          <li><div class="step-num">4</div><div>Ще один <b>вкладений if</b>: перевірити чи парна оцінка</div></li>
+        </ol>
+        <div class="code-block">
+          <div class="cb-header">
+            <div class="cb-lang"><div class="cb-dot"></div>Python</div>
+            <button class="btn-copy" onclick="copyCode(this)">копіювати</button>
+          </div>
+          <pre>grade <span class="op">=</span> <span class="fn">int</span>(<span class="fn">input</span>())
+
+<span class="kw">if</span> grade <span class="op">>=</span> <span class="nm">1</span> <span class="kw">and</span> grade <span class="op"><=</span> <span class="nm">12</span>:
+    <span class="cm"># Визначаємо рівень</span>
+    <span class="kw">if</span> grade <span class="op">>=</span> <span class="nm">10</span>:
+        level <span class="op">=</span> <span class="st">"Високий рівень"</span>
+    <span class="kw">elif</span> grade <span class="op">>=</span> <span class="nm">7</span>:
+        level <span class="op">=</span> <span class="st">"Достатній рівень"</span>
+    <span class="kw">elif</span> grade <span class="op">>=</span> <span class="nm">4</span>:
+        level <span class="op">=</span> <span class="st">"Середній рівень"</span>
+    <span class="kw">else</span>:
+        level <span class="op">=</span> <span class="st">"Початковий рівень"</span>
+
+    <span class="fn">print</span>(level)
+
+    <span class="cm"># Додаткова перевірка: парна оцінка?</span>
+    <span class="kw">if</span> grade % <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span>:
+        <span class="fn">print</span>(<span class="st">"Оцінка парна"</span>)
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="st">"Оцінка непарна"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Некоректна оцінка!"</span>)</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-icon">💡</span>Корисний прийом: змінна для результату</div>
+        <p>Зверни увагу: ми зберегли рівень у змінну <code>level</code>, а <code>print</code> викликали <b>один раз</b>. Це робить код чистішим, ніж писати <code>print</code> всередині кожного <code>elif</code>.</p>
+        <div class="info-box good">
+          <b>✅ Хороша практика:</b> обчислюй значення в умовах, а виводь <b>після</b> блоку if/elif/else.
+        </div>
+      </div>
+
+    </div>
+    </div>
+
+    <div class="practice-half">
+    <div class="practice-wrap">
+      <div class="task-desc-bar">
+        <div class="task-label">ПРАКТИКА — ФІНАЛЬНЕ ЗАВДАННЯ</div>
+        <div class="task-text">
+          Ввести оцінку (1–12). Вивести два рядки:<br>
+          1. Рівень: <code>"Високий рівень"</code> / <code>"Достатній рівень"</code> / <code>"Середній рівень"</code> / <code>"Початковий рівень"</code><br>
+          2. <code>"Парна"</code> або <code>"Непарна"</code><br>
+          Якщо оцінка не в діапазоні 1–12 → тільки <code>"Некоректна оцінка"</code>.<br>
+          Перевір на <b>10</b>, <b>7</b>, <b>3</b>, <b>0</b>, <b>13</b>.
+        </div>
+      </div>
+      <div class="editor-section">
+        <div class="ed-topbar">
+          <div class="ed-lang"><div class="ed-dot"></div>Python 3</div>
+          <div class="ed-actions">
+            <button class="btn-sm hint-sm" onclick="showHint(2)">💡 підказка</button>
+            <button class="btn-sm" onclick="clearEd()">✕ очистити</button>
+          </div>
+        </div>
+        <div class="ed-wrap">
+          <div id="ln2" class="ln-nums"><span>1</span></div>
+          <textarea id="code2" class="code-ta" placeholder="# Пишіть код тут..."
+            spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" data-gramm="false"
+            onkeydown="handleKey(event)" oninput="updLn()" onscroll="syncLn()"></textarea>
+        </div>
+        <div class="run-bar">
+          <button class="btn-run" id="btnRun2" onclick="runLesson(2)">▶ Запустити</button>
+          <div class="run-out" id="out2"></div>
+        </div>
+        <div class="next-bar" id="next2">
+          <button class="btn-next" style="background:linear-gradient(135deg,var(--violet),#6d4fd8)" onclick="showFinish()">🎉 Завершити курс!</button>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div><!-- /lesson 2 -->
+
+</div><!-- /content -->
+
+<!-- ── BOTTOM NAV ── -->
+<nav class="bot-nav">
+  <button class="bnav active" id="bn0" onclick="goView(0)">
+    <div class="bnav-icon">📖</div><div>Теорія</div>
+  </button>
+  <button class="bnav" id="bn1" onclick="goView(1)">
+    <div class="bnav-icon">✏️</div><div>Практика</div>
+  </button>
+</nav>
+
+</div><!-- /app -->
+
+<!-- HINT SHEET -->
+<div class="hint-overlay" id="hintOverlay" onclick="closeHintBg(event)">
+  <div class="hint-sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-title">💡 Підказка</div>
+    <div class="sh-body" id="hintBody"></div>
+    <button class="sh-close" onclick="closeHint()">Зрозуміло!</button>
+  </div>
+</div>
+
+<div class="flash" id="flash"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  LESSONS CONFIG
+// ═══════════════════════════════════════════
+const LESSONS = [
+  {
+    title: "Вкладені if",
+    hint: `Крок 1: зчитай число: <code>n = int(input())</code><br>
+Крок 2: перший <code>if n % 2 == 0:</code> → виводимо "Парне"<br>
+Крок 3: <b>всередині</b> (з відступом 8 пробілів!) <code>if n % 4 == 0:</code> → "Ділиться на 4"<br>
+Крок 4: <code>else:</code> → "Не ділиться на 4"<br>
+Крок 5: зовнішній <code>else:</code> → "Непарне"`,
+    tests: [
+      { input:"8",  lines:["Парне","Ділиться на 4"] },
+      { input:"6",  lines:["Парне","Не ділиться на 4"] },
+      { input:"9",  lines:["Непарне"] },
+      { input:"12", lines:["Парне","Ділиться на 4"] },
+      { input:"3",  lines:["Непарне"] },
+    ],
+  },
+  {
+    title: "or / and",
+    hint: `Можна використати <code>and</code> для перевірки діапазону:<br>
+<code>if grade &lt;= 12 and grade &gt;= 10:</code> → Високий<br>
+<code>elif grade &lt;= 9 and grade &gt;= 7:</code> → Достатній<br>
+...<br>
+<code>else:</code> → Некоректна оцінка<br><br>
+Або <code>or</code> для перерахування значень:<br>
+<code>if grade == 12 or grade == 11 or grade == 10:</code><br>
+Обидва варіанти правильні — обери будь-який!`,
+    tests: [
+      { input:"12", lines:["Високий рівень"] },
+      { input:"10", lines:["Високий рівень"] },
+      { input:"9",  lines:["Достатній рівень"] },
+      { input:"7",  lines:["Достатній рівень"] },
+      { input:"6",  lines:["Середній рівень"] },
+      { input:"4",  lines:["Середній рівень"] },
+      { input:"3",  lines:["Початковий рівень"] },
+      { input:"1",  lines:["Початковий рівень"] },
+      { input:"0",  lines:["Некоректна оцінка"] },
+      { input:"13", lines:["Некоректна оцінка"] },
+    ],
+  },
+  {
+    title: "Комбо",
+    hint: `Структура:<br>
+<code>grade = int(input())</code><br>
+<code>if grade >= 1 and grade <= 12:</code><br>
+&nbsp;&nbsp;вкладений if/elif для рівня → зберігаємо в <code>level</code><br>
+&nbsp;&nbsp;<code>print(level)</code><br>
+&nbsp;&nbsp;<code>if grade % 2 == 0: print("Парна")</code><br>
+&nbsp;&nbsp;<code>else: print("Непарна")</code><br>
+<code>else: print("Некоректна оцінка")</code>`,
+    tests: [
+      { input:"10", lines:["Високий рівень","Парна"] },
+      { input:"11", lines:["Високий рівень","Непарна"] },
+      { input:"7",  lines:["Достатній рівень","Непарна"] },
+      { input:"8",  lines:["Достатній рівень","Парна"] },
+      { input:"5",  lines:["Середній рівень","Непарна"] },
+      { input:"3",  lines:["Початковий рівень","Непарна"] },
+      { input:"2",  lines:["Початковий рівень","Парна"] },
+      { input:"0",  lines:["Некоректна оцінка"] },
+      { input:"13", lines:["Некоректна оцінка"] },
+    ],
+  },
+];
+
+let currentLesson = 0;
+let mobileView = 0; // 0=theory, 1=practice
+const lessonDone = [false, false, false];
+
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+function goLesson(idx) {
+  if (idx >= LESSONS.length) return;
+  currentLesson = idx;
+  document.querySelectorAll('.lesson').forEach((l,i) => l.classList.toggle('active', i===idx));
+  buildTabs(); buildSideNav(); updateProgress();
+  if (window.innerWidth < 768) goView(0);
+  // Clear editor for this lesson
+  document.getElementById('code'+idx).value = '';
+  updLn();
+  document.getElementById('code'+idx).focus && document.getElementById('code'+idx).focus();
+}
+
+function goView(v) {
+  mobileView = v;
+  if (window.innerWidth < 768) {
+    const lesson = document.getElementById('l' + currentLesson);
+    const th = lesson.querySelector('.theory-half');
+    const pr = lesson.querySelector('.practice-half');
+    if (v === 0) {
+      th.style.display = 'flex'; th.style.flex = '1'; th.style.minHeight = '0';
+      pr.style.display = 'none';
+    } else {
+      th.style.display = 'none';
+      pr.style.display = 'flex'; pr.style.flex = '1'; pr.style.minHeight = '0';
+    }
+  }
+  document.querySelectorAll('.bnav').forEach((b,i) => b.classList.toggle('active', i===v));
+}
+
+function applyMobileLayout() {
+  if (window.innerWidth < 768) {
+    document.querySelectorAll('.lesson').forEach(l => {
+      l.style.flexDirection = 'column';
+      const th = l.querySelector('.theory-half');
+      const pr = l.querySelector('.practice-half');
+      if (th) {
+        th.style.width = '100%';
+        th.style.borderRight = 'none';
+        th.style.borderBottom = '1px solid var(--border)';
+        th.style.minHeight = '0';
+      }
+      if (pr) { pr.style.minHeight = '0'; }
+    });
+    goView(mobileView);
+  } else {
+    document.querySelectorAll('.lesson').forEach(l => {
+      l.style.flexDirection = 'row';
+      l.style.height = '100%';
+      const th = l.querySelector('.theory-half');
+      const pr = l.querySelector('.practice-half');
+      if (th) {
+        th.style.width = '';
+        th.style.borderRight = '';
+        th.style.borderBottom = '';
+        th.style.display = 'flex';
+        th.style.flex = '';
+        th.style.minHeight = '0';
+      }
+      if (pr) {
+        pr.style.display = 'flex';
+        pr.style.flex = '1';
+        pr.style.minHeight = '0';
+      }
+    });
+  }
+}
+
+// ═══════════════════════════════════════════
+//  TABS & SIDEBAR
+// ═══════════════════════════════════════════
+function buildTabs() {
+  const tabs = document.getElementById('lessonTabs');
+  tabs.innerHTML = '';
+  LESSONS.forEach((l, i) => {
+    const t = document.createElement('div');
+    t.className = 'ltab' + (i===currentLesson?' active':'') + (lessonDone[i]?' done':'');
+    t.onclick = ()=>goLesson(i);
+    t.innerHTML = `<span class="ltab-icon">${i===0?'🔀':i===1?'🎓':'🧩'}</span>${l.title}<span class="ltab-check">${lessonDone[i]?'✓':''}</span>`;
+    tabs.appendChild(t);
+  });
+}
+
+function buildSideNav() {
+  const nav = document.getElementById('sbNav');
+  nav.innerHTML = '';
+  LESSONS.forEach((l, i) => {
+    const el = document.createElement('div');
+    el.className = 'sb-item' + (i===currentLesson?' active':'') + (lessonDone[i]?' done':'');
+    el.onclick = ()=>goLesson(i);
+    const icons = ['🔀','🎓','🧩'];
+    el.innerHTML = `<div class="sb-num">${i+1}</div><div class="sb-label">${icons[i]} ${l.title}</div><div class="sb-status">${lessonDone[i]?'✅':''}</div>`;
+    nav.appendChild(el);
+  });
+}
+
+function updateProgress() {
+  const done = lessonDone.filter(Boolean).length;
+  const pct  = Math.round(done / LESSONS.length * 100);
+  ['hdrFill','sbFill'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.width=pct+'%';});
+  const sp = document.getElementById('sbPct');
+  if (sp) sp.textContent = pct+'%';
+}
+
+// ═══════════════════════════════════════════
+//  EDITOR
+// ═══════════════════════════════════════════
+function updLn() {
+  const ta = document.getElementById('code'+currentLesson);
+  const ln = document.getElementById('ln'+currentLesson);
+  const n  = ta.value.split('\n').length;
+  ln.innerHTML = Array.from({length:n},(_,i)=>`<span>${i+1}</span>`).join('');
+  syncLn();
+}
+function syncLn() {
+  const ta = document.getElementById('code'+currentLesson);
+  const ln = document.getElementById('ln'+currentLesson);
+  ln.scrollTop = ta.scrollTop;
+}
+function clearEd() {
+  document.getElementById('code'+currentLesson).value='';
+  updLn();
+  document.querySelectorAll('.run-out').forEach(o=>{o.textContent='';o.className='run-out';});
+}
+function handleKey(e) {
+  const ta = e.target;
+  if (e.key==='Tab') {
+    e.preventDefault();
+    const s=ta.selectionStart,end=ta.selectionEnd;
+    if(s===end){ins(ta,s,'    ',4);}
+    else{const b=ta.value.slice(0,s),sel=ta.value.slice(s,end),a=ta.value.slice(end);const ind=sel.replace(/^/gm,'    ');ta.value=b+ind+a;ta.selectionStart=s;ta.selectionEnd=s+ind.length;}
+    updLn();return;
+  }
+  if (e.key==='Enter') {
+    e.preventDefault();
+    const pos=ta.selectionStart,before=ta.value.slice(0,pos);
+    const cur=before.slice(before.lastIndexOf('\n')+1);
+    let indent=cur.match(/^(\s*)/)[1];
+    if(cur.trimEnd().endsWith(':'))indent+='    ';
+    ins(ta,pos,'\n'+indent,1+indent.length);updLn();return;
+  }
+  if(e.key==='Backspace'&&ta.selectionStart===ta.selectionEnd){
+    const pos=ta.selectionStart,before=ta.value.slice(0,pos);
+    const pfx=before.slice(before.lastIndexOf('\n')+1);
+    if(/^ +$/.test(pfx)&&pfx.length%4===0&&pfx.length>0){
+      e.preventDefault();ta.value=ta.value.slice(0,pos-4)+ta.value.slice(pos);
+      ta.selectionStart=ta.selectionEnd=pos-4;updLn();
+    }
+  }
+}
+function ins(ta,pos,txt,off){const b=ta.value.slice(0,pos),a=ta.value.slice(ta.selectionEnd);ta.value=b+txt+a;ta.selectionStart=ta.selectionEnd=pos+off;}
+
+// ═══════════════════════════════════════════
+//  PYTHON INTERPRETER
+// ═══════════════════════════════════════════
+function runPython(code, inputStr) {
+  const ilines=(inputStr||'').split('\n');let idx=0;const out=[];
+  try{
+    const js=pyToJs(code);
+    const fn=new Function('print','input','int','float','str','len','abs','round','"use strict";\n'+js);
+    fn((...a)=>out.push(a.map(v=>v==null?'None':String(v)).join(' ')),
+      ()=>ilines[idx++]??'',
+      x=>{const n=parseInt(x,10);if(isNaN(n))throw new Error(`ValueError: '${x}' не є цілим числом`);return n;},
+      x=>{const n=parseFloat(x);if(isNaN(n))throw new Error(`ValueError: '${x}' не є числом`);return n;},
+      x=>String(x),x=>x.length,Math.abs,(x,d=0)=>Math.round(x*10**d)/10**d);
+    return{ok:true,output:out.join('\n')};
+  }catch(e){return{ok:false,error:e.message};}
+}
+function pyToJs(src){
+  const lines=src.split('\n');let i=0;
+  function block(mi){
+    let r='';
+    while(i<lines.length){
+      const raw=lines[i];
+      if(raw.trim()===''||raw.trim().startsWith('#')){i++;r+='\n';continue;}
+      const ind=raw.match(/^(\s*)/)[1].length;if(ind<mi)break;
+      const s=raw.trim();
+      const mIf=s.match(/^if\s+(.+):$/);
+      if(mIf){r+=' '.repeat(ind)+`if(${cond(mIf[1])}){\n`;i++;r+=block(ind+1);r+=' '.repeat(ind)+'}\n';
+        while(i<lines.length){const nxt=lines[i];if(!nxt)break;const ni=nxt.match(/^(\s*)/)[1].length,ns=nxt.trim();
+          if(ni===ind){const mE=ns.match(/^elif\s+(.+):$/);if(mE){r+=' '.repeat(ind)+`else if(${cond(mE[1])}){\n`;i++;r+=block(ind+1);r+=' '.repeat(ind)+'}\n';continue;}
+            if(ns==='else:'){r+=' '.repeat(ind)+'else{\n';i++;r+=block(ind+1);r+=' '.repeat(ind)+'}\n';break;}}break;}continue;}
+      const mP=s.match(/^print\((.*)\)$/);if(mP){r+=' '.repeat(ind)+`print(${expr(mP[1])});\n`;i++;continue;}
+      const mA=s.match(/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|\/=|%=)\s*(.+)$/);if(mA){r+=' '.repeat(ind)+`${mA[1]} ${mA[2]} ${expr(mA[3])};\n`;i++;continue;}
+      const mAs=s.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);if(mAs&&!s.startsWith('==')){r+=' '.repeat(ind)+`var ${mAs[1]} = ${expr(mAs[2])};\n`;i++;continue;}
+      r+=' '.repeat(ind)+`${expr(s)};\n`;i++;
+    }
+    return r;
+  }
+  return block(0);
+}
+function cond(s){
+  s=s.trim();
+  s=s.replace(/([\w.]+)\s*([<>]=?|==|!=)\s*([\w.]+)\s*([<>]=?|==|!=)\s*([\w.]+)/g,(_,a,o1,b,o2,c)=>`(${a}${o1}${b}&&${b}${o2}${c})`);
+  s=s.replace(/(\w+)\s+not\s+in\s+\(([^)]+)\)/g,(_,v,it)=>`![${it}].includes(${v})`);
+  s=s.replace(/(\w+)\s+in\s+\(([^)]+)\)/g,(_,v,it)=>`[${it}].includes(${v})`);
+  s=s.replace(/\band\b/g,'&&').replace(/\bor\b/g,'||').replace(/\bnot\b/g,'!');
+  s=s.replace(/\bTrue\b/g,'true').replace(/\bFalse\b/g,'false');
+  return expr(s);
+}
+function expr(s){
+  if(!s)return s;s=s.trim();
+  s=s.replace(/f"([^"]*)"/g,(_,c)=>'`'+c.replace(/\{([^}]+)\}/g,'${$1}')+'`');
+  s=s.replace(/f'([^']*)'/g,(_,c)=>'`'+c.replace(/\{([^}]+)\}/g,'${$1}')+'`');
+  s=s.replace(/(\w+|\([^)]+\))\s*\*\*\s*(\w+)/g,'Math.pow($1,$2)');
+  s=s.replace(/\bTrue\b/g,'true').replace(/\bFalse\b/g,'false').replace(/\bNone\b/g,'null');
+  return s;
+}
+
+// ═══════════════════════════════════════════
+//  RUN LESSON
+// ═══════════════════════════════════════════
+function runLesson(lessonIdx) {
+  const code = document.getElementById('code'+lessonIdx).value.trim();
+  const outEl = document.getElementById('out'+lessonIdx);
+  if (!code) { outEl.textContent='Напишіть код!'; outEl.className='run-out err'; return; }
+
+  const btn = document.getElementById('btnRun'+lessonIdx);
+  btn.disabled=true; btn.textContent='⏳...';
+
+  setTimeout(()=>{
+    const tests = LESSONS[lessonIdx].tests;
+    let passed=0, firstErr='', firstOut='';
+
+    for(const t of tests){
+      const res = runPython(code, t.input);
+      if(!res.ok){ firstErr=res.error; break; }
+      const gotLines = res.output.trim().split('\n').map(l=>l.trim());
+      const expLines = t.lines;
+      const ok = expLines.every((l,i)=>gotLines[i]===l) && gotLines.length===expLines.length;
+      if(ok) passed++;
+      else if(!firstOut) firstOut=`[вхід:${t.input}] очікувалось: "${expLines.join(' | ')}", отримано: "${gotLines.join(' | ')}"`;
+    }
+
+    btn.disabled=false; btn.textContent='▶ Запустити';
+
+    if(firstErr){
+      outEl.textContent='Помилка: '+firstErr;
+      outEl.className='run-out err'; return;
+    }
+    if(passed===tests.length){
+      outEl.textContent=`✓ Всі ${tests.length} тестів пройдено!`;
+      outEl.className='run-out ok';
+      lessonDone[lessonIdx]=true;
+      document.getElementById('next'+lessonIdx).classList.add('show');
+      buildTabs(); buildSideNav(); updateProgress();
+      showFlash('🎉 Урок виконано!');
+    } else {
+      outEl.textContent=`✗ ${passed}/${tests.length}  ${firstOut}`;
+      outEl.className='run-out err';
+    }
+  },80);
+}
+
+// ═══════════════════════════════════════════
+//  COPY CODE
+// ═══════════════════════════════════════════
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='скопійовано ✓'; btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='копіювати';btn.classList.remove('copied');},1800);
+  });
+}
+
+// ═══════════════════════════════════════════
+//  HINT / FLASH / FINISH
+// ═══════════════════════════════════════════
+function showHint(idx) {
+  document.getElementById('hintBody').innerHTML = LESSONS[idx].hint;
+  document.getElementById('hintOverlay').classList.add('show');
+}
+function closeHint(){ document.getElementById('hintOverlay').classList.remove('show'); }
+function closeHintBg(e){ if(e.target===document.getElementById('hintOverlay')) closeHint(); }
+
+function showFlash(msg){
+  const f=document.getElementById('flash');
+  f.textContent=msg;f.style.display='block';
+  setTimeout(()=>{f.style.display='none';},2500);
+}
+
+function showFinish(){
+  showFlash('🏆 Курс завершено! Молодець!');
+  lessonDone[2]=true;
+  buildTabs();buildSideNav();updateProgress();
+  document.getElementById('next2').innerHTML=
+    '<div style="text-align:center;padding:10px;font-size:14px;color:var(--green);font-weight:700;">🏆 Курс завершено! Усі уроки пройдено!</div>';
+}
+
+// ═══════════════════════════════════════════
+//  THEME & FONT
+// ═══════════════════════════════════════════
+let isLight=false;
+function toggleTheme(){
+  isLight=!isLight;
+  document.documentElement.classList.toggle('light',isLight);
+  document.getElementById('themeBtn').textContent=isLight?'🌙':'☀️';
+}
+let uiScale=100;
+function chFont(d){
+  uiScale=Math.min(150,Math.max(75,uiScale+d*10));
+  document.body.style.zoom=uiScale+'%';
+  document.getElementById('fontLbl').textContent=uiScale+'%';
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+buildTabs();buildSideNav();updateProgress();
+applyMobileLayout();
+// Prevent drop on all editors
+[0,1,2].forEach(i => document.getElementById('code'+i).addEventListener('drop',e=>e.preventDefault()));
+window.addEventListener('resize',applyMobileLayout);
+</script>
+</body>
+</html>
